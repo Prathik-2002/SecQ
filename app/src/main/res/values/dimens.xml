@@ -5,4 +5,5 @@
     <dimen name="pin_key_margin_h">12dp</dimen>
     <dimen name="pin_key_margin_v">4dp</dimen>
     <dimen name="lock_app_icon">48dp</dimen>
+    <dimen name="pattern_size">260dp</dimen>
 </resources>
