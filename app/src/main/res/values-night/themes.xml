@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SecQ" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#AFC6FF</item>
+        <item name="colorOnPrimary">#002D6D</item>
+        <item name="colorPrimaryContainer">#00429A</item>
+        <item name="colorOnPrimaryContainer">#D8E2FF</item>
+    </style>
+</resources>

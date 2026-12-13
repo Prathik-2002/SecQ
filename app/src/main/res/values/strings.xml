@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SecQ</string>
+
+    <string name="type_pin">PIN</string>
+    <string name="type_pattern">Pattern</string>
+    <string name="type_password">Password</string>
+
+    <string name="enter_pin">Enter PIN</string>
+    <string name="enter_password">Enter password</string>
+    <string name="draw_pattern">Draw your pattern</string>
+    <string name="wrong_pin">Wrong PIN</string>
+    <string name="wrong_password">Wrong password</string>
+    <string name="wrong_pattern">Wrong pattern</string>
+    <string name="try_again_in">Too many attempts. Try again in %1$d s</string>
+    <string name="unlock_title">Unlock %1$s</string>
+    <string name="biometric_subtitle">Use your fingerprint or face</string>
+    <string name="use_lock_type">Use %1$s</string>
+    <string name="use_biometric">Fingerprint / face unlock</string>
+    <string name="key_backspace">Delete</string>
+    <string name="key_ok">Enter</string>
+    <string name="back">Back</string>
+
+    <string name="setup_choose_title">Choose how to unlock your apps</string>
+    <string name="setup_choose_body">You can add fingerprint or face unlock in the next step. Your PIN, pattern or password is always the backup.</string>
+    <string name="setup_enter_pin">Set a PIN</string>
+    <string name="setup_draw_pattern">Draw an unlock pattern</string>
+    <string name="setup_enter_password">Set a password</string>
+    <string name="setup_confirm_pin">Re-enter your PIN</string>
+    <string name="setup_confirm_pattern">Draw the pattern again</string>
+    <string name="setup_confirm_password">Re-enter your password</string>
+    <string name="setup_pin_hint">At least %1$d digits</string>
+    <string name="setup_pattern_hint">Connect at least %1$d dots</string>
+    <string name="setup_password_hint">At least %1$d characters</string>
+    <string name="setup_mismatch">They don\'t match. Try again.</string>
+    <string name="setup_biometric_title">Fingerprint / face unlock</string>
+    <string name="setup_biometric_body">Unlock locked apps with the fingerprint or face already set up on this phone.</string>
+    <string name="setup_biometric_on">Turn on</string>
+    <string name="not_now">Not now</string>
+
+    <string name="status_on">Protection is on</string>
+    <string name="status_on_body">Locked apps ask for your unlock every time they open.</string>
+    <string name="status_off">Protection is off</string>
+    <string name="status_off_body">Turn on the SecQ service so locked apps can be protected.</string>
+    <string name="turn_on">Turn on</string>
+    <string name="search_apps">Search apps</string>
+    <string name="no_apps">No apps found</string>
+    <plurals name="locked_count">
+        <item quantity="one">%1$d app locked</item>
+        <item quantity="other">%1$d apps locked</item>
+    </plurals>
+    <string name="change_lock">Change lock</string>
+    <string name="lock_changed">Lock updated</string>
+    <string name="about">About</string>
+    <string name="about_text">SecQ locks the apps you choose behind a PIN, pattern or password, with optional fingerprint or face unlock.\n\nSecQ uses an accessibility service only to see which app is opening. It does not read screen content and nothing leaves your phone.</string>
+
+    <string name="enable_service_title">Turn on SecQ protection</string>
+    <string name="enable_service_body">To lock apps, SecQ needs its accessibility service. In the next screen, tap SecQ App Lock and turn it on.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="later">Later</string>
+
+    <string name="accessibility_service_label">SecQ App Lock</string>
+    <string name="accessibility_service_description">Shows the SecQ lock screen when you open an app you have locked. SecQ only checks which app is opening and does not read what is on screen.</string>
+</resources>

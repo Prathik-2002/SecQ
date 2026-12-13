@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_change_lock"
+        android:title="@string/change_lock"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_biometric"
+        android:checkable="true"
+        android:title="@string/use_biometric"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_about"
+        android:title="@string/about"
+        app:showAsAction="never" />
+</menu>
