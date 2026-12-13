@@ -49,7 +49,7 @@ class SetupFlowTest {
         ActivityScenario.launch(SetupActivity::class.java)
         onView(withId(R.id.choosePin)).perform(click())
         typePin("12")
-        onView(withText("Use at least 4 digits")).check(matches(isDisplayed()))
+        onView(withId(R.id.error)).check(matches(withText("Use at least 4 digits")))
         onView(withText(R.string.setup_enter_pin)).check(matches(isDisplayed()))
         assertFalse(store.hasCredential)
     }
@@ -97,7 +97,7 @@ class SetupFlowTest {
         ActivityScenario.launch(SetupActivity::class.java)
         onView(withId(R.id.choosePattern)).perform(click())
         onView(withId(R.id.patternView)).perform(drawPattern(0, 1))
-        onView(withText("Connect at least 4 dots")).check(matches(isDisplayed()))
+        onView(withId(R.id.error)).check(matches(withText("Connect at least 4 dots")))
         assertFalse(store.hasCredential)
     }
 }

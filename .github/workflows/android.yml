@@ -39,6 +39,8 @@ jobs:
 
   instrumented:
     name: UI tests on emulator (API ${{ matrix.api-level }})
+    # Run after the build so dependency downloads don't all hit Maven Central at once.
+    needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

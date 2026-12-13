@@ -7,7 +7,7 @@
     android:fitsSystemWindows="true"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingVertical="24dp">
+    android:paddingVertical="16dp">
 
     <Space
         android:layout_width="0dp"
@@ -24,8 +24,8 @@
 
     <ImageView
         android:id="@+id/appIcon"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
+        android:layout_width="@dimen/lock_app_icon"
+        android:layout_height="@dimen/lock_app_icon"
         android:layout_marginTop="16dp"
         android:importantForAccessibility="no" />
 
