@@ -140,7 +140,9 @@ class AppearanceTest {
         // A new accent redraws the screen and is kept.
         onView(withText(R.string.accent_teal)).perform(scrollTo(), click())
         eventually { assertEquals(Accent.TEAL, store.load().accent) }
-        eventually { onView(withText(R.string.appearance_accent)).check(matches(isDisplayed())) }
+        // The page is scrolled, so look for the toolbar title rather than a section title.
+        eventually { onView(withText(R.string.appearance)).check(matches(isDisplayed())) }
+        onView(withText(R.string.accent_teal)).check(matches(isDisplayed()))
 
         // Back on the home screen, still unlocked.
         pressBack()
@@ -185,7 +187,8 @@ class AppearanceTest {
         onView(withId(R.id.pinDots)).check { view, _ -> assertEquals(0, (view as PinDotsView).count) }
         assertEquals(0, SecurePrefs(appContext).lockoutRemainingMillis())
         pressBack()
-        eventually { onView(withText(R.string.appearance_accent)).check(matches(isDisplayed())) }
+        // Back on Appearance, still scrolled down to the preview button.
+        eventually { onView(withId(R.id.previewButton)).check(matches(isDisplayed())) }
     }
 
     @Test
