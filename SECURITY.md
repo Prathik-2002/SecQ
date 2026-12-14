@@ -37,15 +37,56 @@ your unlocked phone can't get into your locked apps or change SecQ's settings.
 | The keyboard could learn the password as you typed it. | Personalised learning is turned off for the password field. |
 
 All of these have tests: `CredentialHasherTest`, `LockoutTest`, `AppAuthTest` (run on every build)
-and `SecurityTest` (runs on Android 11 and 14 emulators).
+and `SecurityTest` (runs on Android 11 and 14 emulators). Uninstall protection is covered by
+`TamperGuardTest` (every build) and `UninstallProtectionTest`, which turns the real service and
+device admin on in the emulator and checks that SecQ's App info page and uninstall dialog get
+locked while another app's App info page doesn't.
+
+## Uninstall protection
+
+Optional, off by default. Turn it on from SecQ's menu (⋮ → Uninstall protection).
+
+- SecQ becomes a **device admin app** with no admin powers (an empty policy list: it can't wipe,
+  lock or watch the phone). Android won't uninstall an active device admin, so SecQ has to be
+  deactivated first.
+- SecQ's service then asks for your PIN, pattern, password or fingerprint/face before any of these
+  can be used: SecQ's **App info** page (Uninstall, Force stop, Clear storage), SecQ's
+  **accessibility** page and its "Stop SecQ App Lock?" dialog, SecQ's **device admin** deactivation
+  page, and the **"uninstall SecQ?" dialog** from the home screen or app store.
+- How it spots those screens: in Settings and the package installer only, it reads the text on
+  screen and looks for SecQ's name as a heading or label. Lists that merely include SecQ in a row
+  (all apps, battery, the accessibility list, Settings search) stay open, so you can still use
+  them for other apps.
+- After you unlock, you can move between Settings and the uninstall dialog without being asked
+  again until you leave them or the screen turns off.
+- To remove SecQ, turn uninstall protection off in SecQ first (or unlock the deactivation page in
+  Settings), then uninstall as normal.
+- Turning it on lets the service read screen text in Settings (the accessibility permission
+  already allowed this; SecQ simply didn't use it before). It never reads other apps, and nothing
+  leaves the phone.
+
+What it can't stop (see also the limits below):
+
+- **Safe mode.** Restarting into safe mode turns off all downloaded accessibility services, so
+  SecQ's pages in Settings are open there. The device admin step still stands, so uninstalling
+  takes deactivating first, but nothing asks for your PIN.
+- **A computer with USB debugging,** which can remove the admin and uninstall SecQ.
+- **Factory reset** from Settings or recovery mode always works; that is by design.
+- **Phones with unusual Settings apps.** SecQ checks Android's own Settings and installer plus the
+  Samsung and Xiaomi ones it knows. Other phones may use different packages or show SecQ's name
+  differently. Tested on Android 11 and 14 emulators, not yet on real phones.
+- **Accessibility shortcuts.** If you set up an accessibility shortcut (volume keys or the
+  accessibility button) for SecQ yourself, it can switch SecQ's service off without opening
+  Settings. SecQ doesn't set one up.
+- **A brief flash,** as with locked apps: the page may show for a moment before the lock covers it.
 
 ## Known limitations
 
 These come from how Android works and can't be fully fixed by an app lock:
 
-- **Turning SecQ off.** Anyone who can open Android's Settings can turn off SecQ's accessibility
-  service or uninstall SecQ. Lock the Settings app (and your app store) in SecQ to make that
-  harder. Your phone's own screen lock is still the main protection.
+- **Turning SecQ off.** Without uninstall protection (above), anyone who can open Android's
+  Settings can turn off SecQ's accessibility service or uninstall SecQ. With it on, the gaps listed
+  under it remain. Your phone's own screen lock is still the main protection.
 - **A brief flash.** A locked app may be visible for a fraction of a second before the lock screen
   covers it, because Android tells SecQ only after the app has opened.
 - **Recent apps previews.** SecQ can't hide the preview of another app in the recent apps screen.

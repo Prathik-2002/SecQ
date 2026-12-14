@@ -17,6 +17,9 @@ whenever one of them opens. Unlock with a **PIN**, **pattern** or **password**, 
 - **Brute-force protection:** 5 wrong tries lock input for 30 s, 10 for 5 minutes.
 - **Nothing stored in plain text:** the secret is salted and hashed with PBKDF2-HMAC-SHA256
   (120,000 iterations). Backups are turned off so the lock can't be copied off the phone.
+- **Uninstall protection (optional):** turn on in the menu and SecQ asks for your unlock before
+  anyone can uninstall it, force stop it or turn off its service. See [SECURITY.md](SECURITY.md)
+  for how it works and its limits.
 - Change your lock type, or turn biometrics on and off, from the menu.
 
 ## How it works
@@ -25,7 +28,9 @@ SecQ uses an Android **accessibility service** (`AppLockAccessibilityService`) t
 just came to the foreground. When it is a locked app that hasn't just been unlocked, it opens
 `LockActivity` on top. Accessibility services get this event instantly and are allowed to start
 an activity from the background, which a usage-stats poller is not on recent Android versions.
-The service only listens for window changes and does not read screen content.
+The service only listens for window changes and does not read screen content, with one
+exception: when uninstall protection is on it reads the text of Settings and package installer
+screens to spot SecQ's own pages (`TamperGuard`). It never reads other apps.
 
 Android decides which biometric to offer (fingerprint, face or both) from what is enrolled on the
 phone; apps can't choose. SecQ allows "class 2" biometrics so face unlock works on most phones.
@@ -58,6 +63,7 @@ for every pull request.
 
 ```
 app/src/main/java/com/secq/app/
+  admin/      Device admin receiver for uninstall protection
   data/       SecurePrefs (credential, settings, locked apps), installed app list
   security/   PBKDF2 hashing, validation rules, biometric prompt helper
   service/    Accessibility service that detects locked apps, unlock session

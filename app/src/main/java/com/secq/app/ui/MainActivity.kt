@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.secq.app.R
+import com.secq.app.admin.UninstallProtection
 import com.secq.app.data.AppEntry
 import com.secq.app.data.AppearanceStore
 import com.secq.app.data.InstalledApps
@@ -36,6 +37,7 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
     private lateinit var adapter: AppListAdapter
     private var allApps: List<AppEntry> = emptyList()
     private var awaitingResult = false
+    private var pendingMessage: Int? = null
     private var themeKey: Any? = null
 
     private val setup = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -56,6 +58,13 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
         awaitingResult = false
         // A new accent only reaches screens created after it; redraw this one if it changed.
         if (themeKey != Theming.appThemeKey(AppearanceStore(this).load())) recreate() else gate()
+    }
+
+    private val enableUninstallProtection = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        awaitingResult = false
+        // Android's admin screen counts as leaving SecQ, so this usually asks to unlock again.
+        if (UninstallProtection.sync(this)) pendingMessage = R.string.uninstall_protection_on
+        gate()
     }
 
     private val unlock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -123,6 +132,7 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.action_uninstall_protection).isChecked = UninstallProtection.isActive(this)
         menu.findItem(R.id.action_biometric).apply {
             isVisible = BiometricHelper.isAvailable(this@MainActivity)
             isChecked = store.biometricEnabled
@@ -138,6 +148,10 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
         }
         R.id.action_biometric -> {
             toggleBiometric()
+            true
+        }
+        R.id.action_uninstall_protection -> {
+            toggleUninstallProtection()
             true
         }
         R.id.action_appearance -> {
@@ -156,6 +170,27 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
             true
         }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    private fun toggleUninstallProtection() {
+        if (!AppAuth.isUnlocked) return
+        if (UninstallProtection.isActive(this)) {
+            UninstallProtection.disable(this)
+            invalidateOptionsMenu()
+            Snackbar.make(binding.root, R.string.uninstall_protection_off, Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.uninstall_protection_title)
+            .setMessage(R.string.uninstall_protection_body)
+            .setPositiveButton(R.string.turn_on) { _, _ ->
+                if (AppAuth.isUnlocked) {
+                    awaitingResult = true
+                    enableUninstallProtection.launch(UninstallProtection.enableIntent(this))
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun toggleBiometric() {
@@ -209,6 +244,10 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
         binding.enableService.isVisible = !enabled
         invalidateOptionsMenu()
         updateCount()
+        pendingMessage?.let {
+            pendingMessage = null
+            Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
+        }
     }
 
     private fun updateCount() {

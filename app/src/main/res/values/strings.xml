@@ -54,7 +54,16 @@
     <string name="change_lock">Change lock</string>
     <string name="lock_changed">Lock updated</string>
     <string name="about">About</string>
-    <string name="about_text">SecQ locks the apps you choose behind a PIN, pattern or password, with optional fingerprint or face unlock.\n\nSecQ uses an accessibility service only to see which app is opening. It does not read screen content and nothing leaves your phone.</string>
+    <string name="about_text">SecQ locks the apps you choose behind a PIN, pattern or password, with optional fingerprint or face unlock.\n\nSecQ uses an accessibility service only to see which app is opening. If you turn on uninstall protection, it also reads the text of Settings screens to spot SecQ\'s own pages. It reads nothing in your other apps and nothing leaves your phone.</string>
+
+    <string name="uninstall_protection">Uninstall protection</string>
+    <string name="uninstall_protection_title">Protect SecQ from being removed</string>
+    <string name="uninstall_protection_body">Ask for your unlock before anyone can uninstall SecQ, force stop it or turn off its service in Settings.\n\nAndroid will ask you to activate SecQ as a device admin app. SecQ gets no extra powers over your phone from this; it only means SecQ has to be deactivated before it can be uninstalled.\n\nTo remove SecQ later, turn this off here first.</string>
+    <string name="uninstall_protection_on">Uninstall protection is on</string>
+    <string name="uninstall_protection_off">Uninstall protection is off</string>
+    <string name="uninstall_protection_admin_description">Stops SecQ from being uninstalled without your unlock. SecQ uses no device admin powers.</string>
+    <string name="uninstall_protection_admin_explanation">This stops anyone from uninstalling SecQ without your PIN, pattern or password. SecQ can\'t erase, lock or watch your phone.</string>
+    <string name="uninstall_protection_disable_warning">SecQ will no longer be protected from being uninstalled.</string>
 
     <string name="appearance">Appearance</string>
     <string name="appearance_theme">Theme</string>
@@ -93,5 +102,5 @@
     <string name="later">Later</string>
 
     <string name="accessibility_service_label">SecQ App Lock</string>
-    <string name="accessibility_service_description">Shows the SecQ lock screen when you open an app you have locked. SecQ only checks which app is opening and does not read what is on screen.</string>
+    <string name="accessibility_service_description">Shows the SecQ lock screen when you open an app you have locked. SecQ checks which app is opening. With uninstall protection on, it also reads Settings screens to spot SecQ\'s own pages. It reads nothing in your other apps.</string>
 </resources>

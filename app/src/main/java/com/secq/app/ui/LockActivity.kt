@@ -31,6 +31,8 @@ open class LockActivity : AppCompatActivity() {
     private lateinit var store: SecurePrefs
     private lateinit var input: CredentialInput
     private var targetPackage: String? = null
+    /** Locking SecQ's own pages in Settings (uninstall protection), not an app. */
+    private var guard = false
     private var lockoutTimer: CountDownTimer? = null
     private var biometricShown = false
 
@@ -57,7 +59,7 @@ open class LockActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         // The service asks again on every window change of the locked app. If this screen is
         // already locking that app, keep what the user has typed and don't re-show the prompt.
-        if (intent.getStringExtra(EXTRA_PACKAGE) == targetPackage) return
+        if (intent.getStringExtra(EXTRA_PACKAGE) == targetPackage && intent.getBooleanExtra(EXTRA_GUARD, false) == guard) return
         setIntent(intent)
         biometricShown = false
         bind(intent)
@@ -85,11 +87,13 @@ open class LockActivity : AppCompatActivity() {
 
     private fun bind(intent: Intent) {
         targetPackage = intent.getStringExtra(EXTRA_PACKAGE)
+        guard = intent.getBooleanExtra(EXTRA_GUARD, false)
         val type = store.lockType ?: LockType.PIN
         input.show(type)
 
         val target = targetPackage
-        if (target == null) {
+        // Over SecQ's pages in Settings, show SecQ: that is what is being protected.
+        if (target == null || guard) {
             binding.appIcon.setImageResource(R.mipmap.ic_launcher)
             binding.appName.text = getString(R.string.app_name)
         } else {
@@ -201,6 +205,7 @@ open class LockActivity : AppCompatActivity() {
             setResult(RESULT_OK)
         } else {
             LockSession.unlockedPackage = targetPackage
+            if (guard) LockSession.guardUnlocked = true
         }
         finish()
         overridePendingTransitionCompat()
@@ -224,6 +229,7 @@ open class LockActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_PACKAGE = "package"
+        const val EXTRA_GUARD = "guard"
 
         fun lockAppIntent(context: Context, packageName: String): Intent =
             Intent(context, LockActivity::class.java)
@@ -233,6 +239,10 @@ open class LockActivity : AppCompatActivity() {
                         Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or
                         Intent.FLAG_ACTIVITY_NO_ANIMATION
                 )
+
+        /** Asks for the lock before SecQ's pages in Settings ([settingsPackage]) can be used. */
+        fun guardIntent(context: Context, settingsPackage: String): Intent =
+            lockAppIntent(context, settingsPackage).putExtra(EXTRA_GUARD, true)
 
         fun selfUnlockIntent(context: Context): Intent = Intent(context, SelfLockActivity::class.java)
     }

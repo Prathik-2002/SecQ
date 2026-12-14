@@ -89,6 +89,11 @@ class SecurePrefs(context: Context) {
         check.remainingMillis
     }
 
+    /** Uninstall protection is on (SecQ is an active device admin). Watched by the service. */
+    var uninstallProtection: Boolean
+        get() = runCatching { prefs.getBoolean(KEY_UNINSTALL_PROTECTION, false) }.getOrDefault(false)
+        set(value) = prefs.edit(commit = true) { putBoolean(KEY_UNINSTALL_PROTECTION, value) }
+
     var lockedPackages: Set<String>
         get() = runCatching { prefs.getStringSet(KEY_LOCKED, null)?.toSet() }.getOrNull() ?: emptySet()
         set(value) = prefs.edit { putStringSet(KEY_LOCKED, value.toSet()) }
@@ -152,6 +157,7 @@ class SecurePrefs(context: Context) {
 
     companion object {
         const val KEY_LOCKED = "locked_packages"
+        const val KEY_UNINSTALL_PROTECTION = "uninstall_protection"
         private const val KEY_TYPE = "lock_type"
         private const val KEY_SALT = "salt"
         private const val KEY_HASH = "hash"
