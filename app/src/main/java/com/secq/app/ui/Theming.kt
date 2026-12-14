@@ -126,6 +126,8 @@ object Theming {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         }
         binding.clockGroup.isVisible = appearance.showClock
+        // The clock heads the screen instead of the small lock icon, which also saves room.
+        binding.lockIcon.isVisible = !appearance.showClock
         input.applyAppearance(appearance, onLockScreen = true)
     }
 
