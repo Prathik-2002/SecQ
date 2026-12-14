@@ -167,7 +167,9 @@ class UninstallProtectionTest {
 
     /** Opened from the shell, like a person would from the launcher or app store. */
     private fun open(action: String, pkg: String) {
-        shell("am start -W -a $action -d package:$pkg")
+        // A fresh Settings each time; otherwise Android may bring back the page opened before.
+        shell("am force-stop com.android.settings")
+        shell("am start -W --activity-clear-task -a $action -d package:$pkg")
     }
 
     private fun goHome() {
