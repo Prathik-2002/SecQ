@@ -4,10 +4,12 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import com.secq.app.security.AppAuth
+import com.secq.app.ui.Theming
 
 class SecQApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        Theming.applyNightMode(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
                 if (activity is AppAuth.SecQScreen) AppAuth.screenStarted()

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ThemeOverlay.SecQ.Accent.Blue" parent="">
+        <item name="colorPrimary">#AFC6FF</item>
+        <item name="colorOnPrimary">#002D6D</item>
+        <item name="colorPrimaryContainer">#00429A</item>
+        <item name="colorOnPrimaryContainer">#D8E2FF</item>
+        <item name="colorSecondaryContainer">#00429A</item>
+        <item name="colorOnSecondaryContainer">#D8E2FF</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Teal" parent="">
+        <item name="colorPrimary">#4CDADA</item>
+        <item name="colorOnPrimary">#003737</item>
+        <item name="colorPrimaryContainer">#004F4F</item>
+        <item name="colorOnPrimaryContainer">#6FF7F6</item>
+        <item name="colorSecondaryContainer">#004F4F</item>
+        <item name="colorOnSecondaryContainer">#6FF7F6</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Green" parent="">
+        <item name="colorPrimary">#A1D39A</item>
+        <item name="colorOnPrimary">#0A390F</item>
+        <item name="colorPrimaryContainer">#235024</item>
+        <item name="colorOnPrimaryContainer">#BCF0B4</item>
+        <item name="colorSecondaryContainer">#235024</item>
+        <item name="colorOnSecondaryContainer">#BCF0B4</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Purple" parent="">
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#381E72</item>
+        <item name="colorPrimaryContainer">#4F378B</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondaryContainer">#4F378B</item>
+        <item name="colorOnSecondaryContainer">#EADDFF</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Pink" parent="">
+        <item name="colorPrimary">#FFB0C8</item>
+        <item name="colorOnPrimary">#5E1133</item>
+        <item name="colorPrimaryContainer">#7B2949</item>
+        <item name="colorOnPrimaryContainer">#FFD9E2</item>
+        <item name="colorSecondaryContainer">#7B2949</item>
+        <item name="colorOnSecondaryContainer">#FFD9E2</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Orange" parent="">
+        <item name="colorPrimary">#FFB870</item>
+        <item name="colorOnPrimary">#4A2800</item>
+        <item name="colorPrimaryContainer">#693C00</item>
+        <item name="colorOnPrimaryContainer">#FFDCBE</item>
+        <item name="colorSecondaryContainer">#693C00</item>
+        <item name="colorOnSecondaryContainer">#FFDCBE</item>
+    </style>
+</resources>

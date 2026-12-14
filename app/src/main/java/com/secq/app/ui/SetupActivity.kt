@@ -33,12 +33,14 @@ class SetupActivity : AppCompatActivity(), AppAuth.SecQScreen {
     private var first: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val appearance = Theming.applyAppTheme(this)
         super.onCreate(savedInstanceState)
         binding = ActivitySetupBinding.inflate(layoutInflater)
         secureWindow()
         setContentView(binding.root)
         store = SecurePrefs(this)
         input = CredentialInput(binding.credential, ::onEntered)
+        input.applyAppearance(appearance, onLockScreen = false)
 
         binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.choosePin.setOnClickListener { choose(LockType.PIN) }

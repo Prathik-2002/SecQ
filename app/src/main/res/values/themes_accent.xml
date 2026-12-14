@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accent overlays for SecQ's own screens (light colors here, dark in values-night). The
+     .Dark versions are for the lock screen, which is always dark. -->
+<resources>
+    <style name="ThemeOverlay.SecQ.Accent.Blue" parent="">
+        <item name="colorPrimary">#2B5FB8</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D8E2FF</item>
+        <item name="colorOnPrimaryContainer">#001A43</item>
+        <item name="colorSecondaryContainer">#D8E2FF</item>
+        <item name="colorOnSecondaryContainer">#001A43</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Blue.Dark" parent="">
+        <item name="colorPrimary">#AFC6FF</item>
+        <item name="colorOnPrimary">#002D6D</item>
+        <item name="colorPrimaryContainer">#00429A</item>
+        <item name="colorOnPrimaryContainer">#D8E2FF</item>
+        <item name="colorSecondaryContainer">#00429A</item>
+        <item name="colorOnSecondaryContainer">#D8E2FF</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Teal" parent="">
+        <item name="colorPrimary">#006A6A</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#6FF7F6</item>
+        <item name="colorOnPrimaryContainer">#002020</item>
+        <item name="colorSecondaryContainer">#6FF7F6</item>
+        <item name="colorOnSecondaryContainer">#002020</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Teal.Dark" parent="">
+        <item name="colorPrimary">#4CDADA</item>
+        <item name="colorOnPrimary">#003737</item>
+        <item name="colorPrimaryContainer">#004F4F</item>
+        <item name="colorOnPrimaryContainer">#6FF7F6</item>
+        <item name="colorSecondaryContainer">#004F4F</item>
+        <item name="colorOnSecondaryContainer">#6FF7F6</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Green" parent="">
+        <item name="colorPrimary">#3B6939</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#BCF0B4</item>
+        <item name="colorOnPrimaryContainer">#002204</item>
+        <item name="colorSecondaryContainer">#BCF0B4</item>
+        <item name="colorOnSecondaryContainer">#002204</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Green.Dark" parent="">
+        <item name="colorPrimary">#A1D39A</item>
+        <item name="colorOnPrimary">#0A390F</item>
+        <item name="colorPrimaryContainer">#235024</item>
+        <item name="colorOnPrimaryContainer">#BCF0B4</item>
+        <item name="colorSecondaryContainer">#235024</item>
+        <item name="colorOnSecondaryContainer">#BCF0B4</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Purple" parent="">
+        <item name="colorPrimary">#6750A4</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#EADDFF</item>
+        <item name="colorOnPrimaryContainer">#21005D</item>
+        <item name="colorSecondaryContainer">#EADDFF</item>
+        <item name="colorOnSecondaryContainer">#21005D</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Purple.Dark" parent="">
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#381E72</item>
+        <item name="colorPrimaryContainer">#4F378B</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondaryContainer">#4F378B</item>
+        <item name="colorOnSecondaryContainer">#EADDFF</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Pink" parent="">
+        <item name="colorPrimary">#984061</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFD9E2</item>
+        <item name="colorOnPrimaryContainer">#3E001D</item>
+        <item name="colorSecondaryContainer">#FFD9E2</item>
+        <item name="colorOnSecondaryContainer">#3E001D</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Pink.Dark" parent="">
+        <item name="colorPrimary">#FFB0C8</item>
+        <item name="colorOnPrimary">#5E1133</item>
+        <item name="colorPrimaryContainer">#7B2949</item>
+        <item name="colorOnPrimaryContainer">#FFD9E2</item>
+        <item name="colorSecondaryContainer">#7B2949</item>
+        <item name="colorOnSecondaryContainer">#FFD9E2</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Orange" parent="">
+        <item name="colorPrimary">#8B5000</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFDCBE</item>
+        <item name="colorOnPrimaryContainer">#2C1600</item>
+        <item name="colorSecondaryContainer">#FFDCBE</item>
+        <item name="colorOnSecondaryContainer">#2C1600</item>
+    </style>
+    <style name="ThemeOverlay.SecQ.Accent.Orange.Dark" parent="">
+        <item name="colorPrimary">#FFB870</item>
+        <item name="colorOnPrimary">#4A2800</item>
+        <item name="colorPrimaryContainer">#693C00</item>
+        <item name="colorOnPrimaryContainer">#FFDCBE</item>
+        <item name="colorSecondaryContainer">#693C00</item>
+        <item name="colorOnSecondaryContainer">#FFDCBE</item>
+    </style>
+</resources>

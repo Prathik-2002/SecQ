@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.isVisible
+import com.secq.app.data.Appearance
 import com.secq.app.data.LockType
 import com.secq.app.databinding.ViewCredentialInputBinding
 import com.secq.app.security.CredentialRules
@@ -47,6 +48,17 @@ class CredentialInput(
         binding.passwordSubmit.setOnClickListener { submitPassword() }
 
         binding.patternView.onPatternComplete = { dots -> onSubmit(CredentialRules.encodePattern(dots)) }
+    }
+
+    /**
+     * Applies keypad style and touch settings. A hidden pattern trail only applies on the lock
+     * screen: while setting a new pattern the owner needs to see it.
+     */
+    fun applyAppearance(appearance: Appearance, onLockScreen: Boolean) {
+        binding.pinPad.setStyle(appearance.keyStyle, appearance.hideKeyAnimation)
+        binding.pinPad.vibrateOnTouch = appearance.vibrateOnTouch
+        binding.patternView.vibrateOnTouch = appearance.vibrateOnTouch
+        binding.patternView.showTrail = !onLockScreen || appearance.showPatternTrail
     }
 
     fun show(type: LockType) {

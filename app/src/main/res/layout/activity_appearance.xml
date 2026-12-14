@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationContentDescription="@string/back"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/appearance" />
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                style="@style/Widget.SecQ.SectionTitle"
+                android:text="@string/appearance_theme" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/themeGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/themeSystem"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/theme_system" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/themeLight"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/theme_light" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/themeDark"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/theme_dark" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <TextView
+                style="@style/Widget.SecQ.SectionTitle"
+                android:text="@string/appearance_accent" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/accentGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
+
+            <TextView
+                android:id="@+id/accentNote"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/accent_dynamic_note"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                style="@style/Widget.SecQ.SectionTitle"
+                android:text="@string/appearance_lock_screen" />
+
+            <TextView
+                style="@style/Widget.SecQ.SubTitle"
+                android:text="@string/appearance_background" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/backgroundGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
+
+            <TextView
+                style="@style/Widget.SecQ.SubTitle"
+                android:text="@string/appearance_keys" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/keyStyleGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/showClock"
+                style="@style/Widget.SecQ.SettingSwitch"
+                android:text="@string/setting_show_clock" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/showPatternTrail"
+                style="@style/Widget.SecQ.SettingSwitch"
+                android:text="@string/setting_pattern_trail" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/hideKeyAnimation"
+                style="@style/Widget.SecQ.SettingSwitch"
+                android:text="@string/setting_hide_key_animation" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/vibrateOnTouch"
+                style="@style/Widget.SecQ.SettingSwitch"
+                android:text="@string/setting_vibrate" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/previewButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/preview_lock_screen" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
