@@ -27,7 +27,7 @@
         <item name="iconSize">24dp</item>
     </style>
 
-    <style name="Widget.SecQ.SectionTitle">
+    <style name="Widget.SecQ.SectionTitle" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">24dp</item>
@@ -36,7 +36,7 @@
         <item name="android:textColor">?attr/colorPrimary</item>
     </style>
 
-    <style name="Widget.SecQ.SubTitle">
+    <style name="Widget.SecQ.SubTitle" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">8dp</item>
