@@ -58,6 +58,15 @@ class SecurityTest {
     }
 
     @Test
+    fun appearanceAndPreviewBlockScreenshots() {
+        store.setCredential(LockType.PIN, "4321")
+        AppAuth.unlock()
+        ActivityScenario.launch(com.secq.app.ui.AppearanceActivity::class.java).use { it.assertSecure() }
+        AppAuth.unlock()
+        ActivityScenario.launch(com.secq.app.ui.LockPreviewActivity::class.java).use { it.assertSecure() }
+    }
+
+    @Test
     fun changeLockScreenRefusesWhenSecQIsLocked() {
         store.setCredential(LockType.PIN, "4321")
         // As if someone found SecQ left open on "Change lock" after the owner walked away.

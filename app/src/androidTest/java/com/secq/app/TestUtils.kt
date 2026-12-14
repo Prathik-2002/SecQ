@@ -20,6 +20,7 @@ val appContext get() = ApplicationProvider.getApplicationContext<android.content
 
 fun clearPrefs() {
     appContext.getSharedPreferences("secq", 0).edit().clear().commit()
+    appContext.getSharedPreferences(com.secq.app.data.AppearanceStore.FILE, 0).edit().clear().commit()
 }
 
 /** Taps the given digits on the visible keypad, then the OK key. */

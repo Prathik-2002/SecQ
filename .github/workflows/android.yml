@@ -73,3 +73,18 @@ jobs:
         with:
           name: android-test-reports-api${{ matrix.api-level }}
           path: app/build/reports/androidTests
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-api${{ matrix.api-level }}
+          path: app/build/outputs/connected_android_test_additional_output
+          if-no-files-found: ignore
+      - name: Print screenshots as base64 (for reviewers who can't download artifacts)
+        if: always() && matrix.api-level == 34
+        run: |
+          find app/build/outputs/connected_android_test_additional_output -name '*.png' 2>/dev/null | sort | while read -r f; do
+            echo "SCREENSHOT-BEGIN $(basename "$f")"
+            base64 -w 0 "$f"; echo
+            echo "SCREENSHOT-END"
+          done

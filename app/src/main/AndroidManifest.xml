@@ -36,6 +36,15 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.AppearanceActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.LockPreviewActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SecQ.Lock" />
+
+        <activity
             android:name=".ui.LockActivity"
             android:excludeFromRecents="true"
             android:exported="false"

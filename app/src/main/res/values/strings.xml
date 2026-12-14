@@ -56,6 +56,37 @@
     <string name="about">About</string>
     <string name="about_text">SecQ locks the apps you choose behind a PIN, pattern or password, with optional fingerprint or face unlock.\n\nSecQ uses an accessibility service only to see which app is opening. It does not read screen content and nothing leaves your phone.</string>
 
+    <string name="appearance">Appearance</string>
+    <string name="appearance_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="appearance_accent">Accent color</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_purple">Purple</string>
+    <string name="accent_pink">Pink</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_dynamic">Wallpaper colors</string>
+    <string name="accent_dynamic_note">Wallpaper colors match your phone\'s theme (Android 12 and newer).</string>
+    <string name="appearance_lock_screen">Lock screen</string>
+    <string name="appearance_background">Background</string>
+    <string name="bg_dark">Dark</string>
+    <string name="bg_black">Black</string>
+    <string name="bg_gradient">Gradient</string>
+    <string name="bg_wallpaper">Wallpaper</string>
+    <string name="appearance_keys">PIN keys</string>
+    <string name="keys_plain">Plain</string>
+    <string name="keys_outlined">Outlined</string>
+    <string name="keys_filled">Filled</string>
+    <string name="setting_show_clock">Show clock and date</string>
+    <string name="setting_pattern_trail">Make pattern visible</string>
+    <string name="setting_hide_key_animation">Hide PIN key presses</string>
+    <string name="setting_vibrate">Vibrate on touch</string>
+    <string name="preview_lock_screen">Preview lock screen</string>
+    <string name="preview_hint">Preview. Press back to close.</string>
+
     <string name="enable_service_title">Turn on SecQ protection</string>
     <string name="enable_service_body">To lock apps, SecQ needs its accessibility service. In the next screen, tap SecQ App Lock and turn it on.</string>
     <string name="open_settings">Open settings</string>

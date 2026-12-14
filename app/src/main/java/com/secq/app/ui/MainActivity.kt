@@ -17,6 +17,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.secq.app.R
 import com.secq.app.data.AppEntry
+import com.secq.app.data.AppearanceStore
 import com.secq.app.data.InstalledApps
 import com.secq.app.data.SecurePrefs
 import com.secq.app.databinding.ActivityMainBinding
@@ -35,6 +36,7 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
     private lateinit var adapter: AppListAdapter
     private var allApps: List<AppEntry> = emptyList()
     private var awaitingResult = false
+    private var themeKey: Any? = null
 
     private val setup = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         awaitingResult = false
@@ -50,12 +52,19 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
         gate()
     }
 
+    private val appearance = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        awaitingResult = false
+        // A new accent only reaches screens created after it; redraw this one if it changed.
+        if (themeKey != Theming.appThemeKey(AppearanceStore(this).load())) recreate() else gate()
+    }
+
     private val unlock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         awaitingResult = false
         if (it.resultCode == RESULT_OK && AppAuth.isUnlocked) refresh() else finish()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        themeKey = Theming.appThemeKey(Theming.applyAppTheme(this))
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         secureWindow()
@@ -129,6 +138,13 @@ class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
         }
         R.id.action_biometric -> {
             toggleBiometric()
+            true
+        }
+        R.id.action_appearance -> {
+            if (AppAuth.isUnlocked) {
+                awaitingResult = true
+                appearance.launch(Intent(this, AppearanceActivity::class.java))
+            }
             true
         }
         R.id.action_about -> {

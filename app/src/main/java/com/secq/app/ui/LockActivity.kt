@@ -37,12 +37,14 @@ open class LockActivity : AppCompatActivity() {
     private val isSelfUnlock get() = this is SelfLockActivity
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val appearance = Theming.applyLockTheme(this)
         super.onCreate(savedInstanceState)
         binding = ActivityLockBinding.inflate(layoutInflater)
         secureWindow()
         setContentView(binding.root)
         store = SecurePrefs(this)
         input = CredentialInput(binding.credential, ::check)
+        Theming.styleLockScreen(this, binding, input, appearance)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = leave()

@@ -1,6 +1,8 @@
 package com.secq.app.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
@@ -8,6 +10,7 @@ import android.view.HapticFeedbackConstants
 import android.widget.GridLayout
 import com.google.android.material.button.MaterialButton
 import com.secq.app.R
+import com.secq.app.data.KeyStyle
 
 /** A phone-style 0-9 keypad with backspace and OK keys, like the system lock screen. */
 class PinPadView @JvmOverloads constructor(
@@ -19,16 +22,46 @@ class PinPadView @JvmOverloads constructor(
     var onBackspace: (() -> Unit)? = null
     var onOk: (() -> Unit)? = null
 
+    var keyStyle: KeyStyle = KeyStyle.PLAIN
+        private set
+
+    /** When set, keys show no press highlight, so someone watching can't follow the taps. */
+    var hidePressAnimation: Boolean = false
+        private set
+
+    var vibrateOnTouch: Boolean = true
+
     init {
         columnCount = 3
         rowCount = 4
         useDefaultMargins = false
-        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", KEY_BACK, "0", KEY_OK)
-        keys.forEach { addView(makeKey(it)) }
+        buildKeys()
+    }
+
+    /** Changes how the keys look. Rebuilds them, keeping the enabled state. */
+    fun setStyle(style: KeyStyle, hidePressAnimation: Boolean) {
+        if (style == keyStyle && hidePressAnimation == this.hidePressAnimation) return
+        keyStyle = style
+        this.hidePressAnimation = hidePressAnimation
+        val enabled = childCount == 0 || getChildAt(0).isEnabled
+        removeAllViews()
+        buildKeys()
+        for (i in 0 until childCount) getChildAt(i).isEnabled = enabled
+    }
+
+    private fun buildKeys() {
+        KEYS.forEach { addView(makeKey(it)) }
     }
 
     private fun makeKey(key: String): MaterialButton {
-        val button = MaterialButton(context, null, com.google.android.material.R.attr.materialIconButtonStyle)
+        val isDigit = key != KEY_BACK && key != KEY_OK
+        // Only digits get a circle, like the system keypad; delete and enter stay plain.
+        val styleAttr = when (if (isDigit) keyStyle else KeyStyle.PLAIN) {
+            KeyStyle.PLAIN -> com.google.android.material.R.attr.materialIconButtonStyle
+            KeyStyle.OUTLINED -> com.google.android.material.R.attr.materialIconButtonOutlinedStyle
+            KeyStyle.FILLED -> com.google.android.material.R.attr.materialIconButtonFilledTonalStyle
+        }
+        val button = MaterialButton(context, null, styleAttr)
         val size = resources.getDimensionPixelSize(R.dimen.pin_key_size)
         val mh = resources.getDimensionPixelSize(R.dimen.pin_key_margin_h)
         val mv = resources.getDimensionPixelSize(R.dimen.pin_key_margin_v)
@@ -66,15 +99,22 @@ class PinPadView @JvmOverloads constructor(
                 button.setOnClickListener { haptic(it); onDigit?.invoke(key[0]) }
             }
         }
+        if (hidePressAnimation) {
+            button.rippleColor = ColorStateList.valueOf(Color.TRANSPARENT)
+            button.stateListAnimator = null
+        }
         button.tag = "key_$key"
         return button
     }
 
-    private fun haptic(v: android.view.View) = v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    private fun haptic(v: android.view.View) {
+        if (vibrateOnTouch) v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
 
     companion object {
         const val KEY_BACK = "back"
         const val KEY_OK = "ok"
         private const val MAX_KEYS = 32
+        private val KEYS = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", KEY_BACK, "0", KEY_OK)
     }
 }

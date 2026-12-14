@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import com.google.android.material.color.MaterialColors
@@ -17,6 +18,15 @@ class PatternLockView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     var onPatternComplete: ((List<Int>) -> Unit)? = null
+
+    /** When false, nothing shows where the finger went (like "Make pattern visible" off). */
+    var showTrail: Boolean = true
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var vibrateOnTouch: Boolean = true
 
     private val selected = mutableListOf<Int>()
     private var fingerX = -1f
@@ -61,6 +71,11 @@ class PatternLockView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (!showTrail) {
+            dotPaint.color = normalColor
+            for (i in 0 until 9) canvas.drawCircle(centerX(i), centerY(i), 8 * density, dotPaint)
+            return
+        }
         val color = if (error) errorColor else activeColor
         linePaint.color = color
         for (k in 1 until selected.size) {
@@ -110,7 +125,7 @@ class PatternLockView @JvmOverloads constructor(
                     if (mid != null && mid !in selected) selected += mid
                 }
                 selected += i
-                performHapticFeedback(HAPTIC_FEEDBACK_ENABLED)
+                if (vibrateOnTouch) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 break
             }
         }
