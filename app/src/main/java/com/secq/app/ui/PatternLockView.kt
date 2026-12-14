@@ -56,7 +56,7 @@ class PatternLockView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val size = min(w, (300 * density).toInt())
+        val size = min(w, resources.getDimensionPixelSize(com.secq.app.R.dimen.pattern_size))
         setMeasuredDimension(resolveSize(size, widthMeasureSpec), resolveSize(size, heightMeasureSpec))
     }
 

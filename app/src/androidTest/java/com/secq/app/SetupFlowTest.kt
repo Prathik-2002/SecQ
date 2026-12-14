@@ -40,8 +40,8 @@ class SetupFlowTest {
         // The test emulator has no enrolled biometric, so setup finishes right after saving.
         eventually { assertEquals(Activity.RESULT_OK, scenario.result.resultCode) }
         assertEquals(LockType.PIN, store.lockType)
-        assertTrue(store.verify("2580"))
-        assertFalse(store.verify("0000"))
+        assertEquals(SecurePrefs.Result.OK, store.verify("2580"))
+        assertEquals(SecurePrefs.Result.WRONG, store.verify("0000"))
     }
 
     @Test
@@ -49,7 +49,7 @@ class SetupFlowTest {
         ActivityScenario.launch(SetupActivity::class.java)
         onView(withId(R.id.choosePin)).perform(click())
         typePin("12")
-        onView(withText("Use at least 4 digits")).check(matches(isDisplayed()))
+        onView(withId(R.id.error)).check(matches(withText("Use at least 4 digits")))
         onView(withText(R.string.setup_enter_pin)).check(matches(isDisplayed()))
         assertFalse(store.hasCredential)
     }
@@ -65,7 +65,7 @@ class SetupFlowTest {
         // Still on the confirm step; the right PIN now saves it.
         typePin("1111")
         eventually { assertTrue(store.hasCredential) }
-        assertTrue(store.verify("1111"))
+        assertEquals(SecurePrefs.Result.OK, store.verify("1111"))
     }
 
     @Test
@@ -77,7 +77,7 @@ class SetupFlowTest {
         onView(withId(R.id.passwordField)).perform(typeText("open sesame"), pressImeActionButton())
         eventually { assertEquals(Activity.RESULT_OK, scenario.result.resultCode) }
         assertEquals(LockType.PASSWORD, store.lockType)
-        assertTrue(store.verify("open sesame"))
+        assertEquals(SecurePrefs.Result.OK, store.verify("open sesame"))
     }
 
     @Test
@@ -89,7 +89,7 @@ class SetupFlowTest {
         onView(withId(R.id.patternView)).perform(drawPattern(0, 1, 2, 5, 8))
         eventually { assertEquals(Activity.RESULT_OK, scenario.result.resultCode) }
         assertEquals(LockType.PATTERN, store.lockType)
-        assertTrue(store.verify("01258"))
+        assertEquals(SecurePrefs.Result.OK, store.verify("01258"))
     }
 
     @Test
@@ -97,7 +97,7 @@ class SetupFlowTest {
         ActivityScenario.launch(SetupActivity::class.java)
         onView(withId(R.id.choosePattern)).perform(click())
         onView(withId(R.id.patternView)).perform(drawPattern(0, 1))
-        onView(withText("Connect at least 4 dots")).check(matches(isDisplayed()))
+        onView(withId(R.id.error)).check(matches(withText("Connect at least 4 dots")))
         assertFalse(store.hasCredential)
     }
 }

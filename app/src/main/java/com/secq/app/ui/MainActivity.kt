@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -19,6 +20,7 @@ import com.secq.app.data.AppEntry
 import com.secq.app.data.InstalledApps
 import com.secq.app.data.SecurePrefs
 import com.secq.app.databinding.ActivityMainBinding
+import com.secq.app.security.AppAuth
 import com.secq.app.security.BiometricHelper
 import com.secq.app.service.AppLockAccessibilityService
 import kotlinx.coroutines.Dispatchers
@@ -26,55 +28,50 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Home screen: protection status and the list of apps to lock. SecQ itself needs unlocking. */
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), AppAuth.SecQScreen {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var store: SecurePrefs
     private lateinit var adapter: AppListAdapter
     private var allApps: List<AppEntry> = emptyList()
-    private var authenticated = false
     private var awaitingResult = false
 
     private val setup = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         awaitingResult = false
-        if (store.hasCredential) {
-            authenticated = true
-            refresh()
-        } else {
-            finish()
-        }
+        // Backed out of first-time setup: close SecQ. Otherwise setup marked SecQ unlocked
+        // once the owner chose a lock, and gate() handles the rest.
+        if (store.hasCredential) gate() else finish()
     }
 
     private val changeLock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         awaitingResult = false
         if (it.resultCode == RESULT_OK) Snackbar.make(binding.root, R.string.lock_changed, Snackbar.LENGTH_SHORT).show()
-        invalidateOptionsMenu()
+        // The change screen closes itself if SecQ locked meanwhile; then ask to unlock here too.
+        gate()
     }
 
     private val unlock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         awaitingResult = false
-        if (it.resultCode == RESULT_OK) {
-            authenticated = true
-            refresh()
-        } else {
-            finish()
-        }
+        if (it.resultCode == RESULT_OK && AppAuth.isUnlocked) refresh() else finish()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
+        secureWindow()
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
         store = SecurePrefs(this)
-        authenticated = savedInstanceState?.getBoolean(STATE_AUTH) ?: false
+        awaitingResult = savedInstanceState?.getBoolean(STATE_AWAITING) ?: false
 
         adapter = AppListAdapter(
             isLocked = { it in store.lockedPackages },
             onToggle = { app, locked ->
-                store.setLocked(app.packageName, locked)
-                updateCount()
-                if (locked && !isServiceEnabled(this)) showEnableServiceDialog()
+                if (AppAuth.isUnlocked) {
+                    store.setLocked(app.packageName, locked)
+                    updateCount()
+                    if (locked && !isServiceEnabled(this)) showEnableServiceDialog()
+                }
             },
         )
         binding.appList.adapter = adapter
@@ -85,29 +82,30 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(STATE_AUTH, authenticated)
+        outState.putBoolean(STATE_AWAITING, awaitingResult)
     }
 
     override fun onStart() {
         super.onStart()
-        if (awaitingResult) return
+        // A result from our own screen is on its way and will call gate() itself.
+        if (!awaitingResult) gate()
+    }
+
+    /** Shows the app list only when SecQ is set up and unlocked; otherwise asks for that first. */
+    private fun gate() {
+        // Keep the app list hidden until SecQ is unlocked.
+        binding.root.visibility = if (AppAuth.isUnlocked) View.VISIBLE else View.INVISIBLE
         when {
             !store.hasCredential -> {
                 awaitingResult = true
                 setup.launch(Intent(this, SetupActivity::class.java))
             }
-            !authenticated -> {
+            !AppAuth.isUnlocked -> {
                 awaitingResult = true
                 unlock.launch(LockActivity.selfUnlockIntent(this))
             }
             else -> refresh()
         }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        // Ask again next time SecQ comes back, unless we are only showing our own screens.
-        if (!awaitingResult && !isChangingConfigurations) authenticated = false
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -145,6 +143,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toggleBiometric() {
+        if (!AppAuth.isUnlocked) return
         if (store.biometricEnabled) {
             store.biometricEnabled = false
             invalidateOptionsMenu()
@@ -156,8 +155,10 @@ class MainActivity : AppCompatActivity() {
             subtitle = getString(R.string.biometric_subtitle),
             negativeText = getString(android.R.string.cancel),
             onSuccess = {
-                store.biometricEnabled = true
-                invalidateOptionsMenu()
+                if (AppAuth.isUnlocked) {
+                    store.biometricEnabled = true
+                    invalidateOptionsMenu()
+                }
             },
         )
     }
@@ -184,6 +185,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refresh() {
+        binding.root.visibility = View.VISIBLE
         val enabled = isServiceEnabled(this)
         binding.statusTitle.setText(if (enabled) R.string.status_on else R.string.status_off)
         binding.statusBody.setText(if (enabled) R.string.status_on_body else R.string.status_off_body)
@@ -213,7 +215,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val STATE_AUTH = "authenticated"
+        private const val STATE_AWAITING = "awaiting_result"
 
         fun isServiceEnabled(context: Context): Boolean {
             val expected = ComponentName(context, AppLockAccessibilityService::class.java)

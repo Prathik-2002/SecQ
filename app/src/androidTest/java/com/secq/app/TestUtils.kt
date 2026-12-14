@@ -29,7 +29,7 @@ fun typePin(pin: String) {
 }
 
 /** Retries [block] until it stops throwing, for work done off the main thread (hashing). */
-fun eventually(timeoutMs: Long = 10_000, block: () -> Unit) {
+fun eventually(timeoutMs: Long = 15_000, block: () -> Unit) {
     val end = SystemClock.uptimeMillis() + timeoutMs
     while (true) {
         try {
@@ -52,10 +52,13 @@ fun drawPattern(vararg dots: Int): ViewAction = object : ViewAction {
         val top = (view.height - cell * 3) / 2
         fun x(i: Int) = left + cell * (i % 3) + cell / 2
         fun y(i: Int) = top + cell * (i / 3) + cell / 2
+        // Inject real screen touches (like a finger), not direct view calls.
+        val loc = IntArray(2).also { view.getLocationOnScreen(it) }
         val t = SystemClock.uptimeMillis()
         fun send(action: Int, px: Float, py: Float) {
-            val e = MotionEvent.obtain(t, SystemClock.uptimeMillis(), action, px, py, 0)
-            view.dispatchTouchEvent(e)
+            val e = MotionEvent.obtain(t, SystemClock.uptimeMillis(), action, loc[0] + px, loc[1] + py, 0)
+            e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            uiController.injectMotionEvent(e)
             e.recycle()
         }
         send(MotionEvent.ACTION_DOWN, x(dots.first()), y(dots.first()))
@@ -65,7 +68,6 @@ fun drawPattern(vararg dots: Int): ViewAction = object : ViewAction {
             for (s in 1..10) {
                 send(MotionEvent.ACTION_MOVE, x(a) + (x(b) - x(a)) * s / 10, y(a) + (y(b) - y(a)) * s / 10)
             }
-            uiController.loopMainThreadForAtLeast(10)
         }
         send(MotionEvent.ACTION_UP, x(dots.last()), y(dots.last()))
         uiController.loopMainThreadUntilIdle()

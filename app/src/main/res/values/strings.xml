@@ -13,6 +13,8 @@
     <string name="wrong_password">Wrong password</string>
     <string name="wrong_pattern">Wrong pattern</string>
     <string name="try_again_in">Too many attempts. Try again in %1$d s</string>
+    <string name="try_again_in_min">Too many attempts. Try again in %1$d min</string>
+    <string name="error_try_again">Something went wrong. Try again</string>
     <string name="unlock_title">Unlock %1$s</string>
     <string name="biometric_subtitle">Use your fingerprint or face</string>
     <string name="use_lock_type">Use %1$s</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sized so the whole lock screen fits on small (640dp tall) phones without scrolling. -->
+    <dimen name="pin_key_size">60dp</dimen>
+    <dimen name="pin_key_margin_h">12dp</dimen>
+    <dimen name="pin_key_margin_v">4dp</dimen>
+    <dimen name="lock_app_icon">48dp</dimen>
+    <dimen name="pattern_size">260dp</dimen>
+</resources>

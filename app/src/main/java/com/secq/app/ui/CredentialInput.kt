@@ -22,6 +22,9 @@ class CredentialInput(
         private set
 
     init {
+        // Keep the keyboard from learning or suggesting what is typed as the password.
+        binding.passwordField.imeOptions =
+            binding.passwordField.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
         binding.pinPad.onDigit = { d ->
             if (pin.length < MAX_PIN_LENGTH) pin.append(d)
             binding.pinDots.count = pin.length
