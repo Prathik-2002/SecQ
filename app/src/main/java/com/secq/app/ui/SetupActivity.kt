@@ -4,11 +4,13 @@ import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.secq.app.R
 import com.secq.app.data.LockType
 import com.secq.app.data.SecurePrefs
 import com.secq.app.databinding.ActivitySetupBinding
+import com.secq.app.security.AppAuth
 import com.secq.app.security.BiometricHelper
 import com.secq.app.security.CredentialRules
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +21,7 @@ import kotlinx.coroutines.withContext
  * Sets or changes the lock: choose PIN, pattern or password, enter it twice, then optionally turn
  * on fingerprint / face unlock. Returns RESULT_OK once a credential is saved.
  */
-class SetupActivity : AppCompatActivity() {
+class SetupActivity : AppCompatActivity(), AppAuth.SecQScreen {
 
     private enum class Step { CHOOSE, ENTER, CONFIRM, BIOMETRIC }
 
@@ -33,6 +35,7 @@ class SetupActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySetupBinding.inflate(layoutInflater)
+        secureWindow()
         setContentView(binding.root)
         store = SecurePrefs(this)
         input = CredentialInput(binding.credential, ::onEntered)
@@ -55,6 +58,19 @@ class SetupActivity : AppCompatActivity() {
         })
         show(Step.CHOOSE)
     }
+
+    override fun onStart() {
+        super.onStart()
+        // Someone left SecQ on this screen and SecQ has locked since: don't let the lock (or
+        // fingerprint and face unlock) be changed without unlocking first.
+        if (needsUnlock()) {
+            setResult(RESULT_CANCELED)
+            finish()
+        }
+    }
+
+    /** Changing an existing lock needs SecQ unlocked. Setting the very first lock does not. */
+    private fun needsUnlock() = store.hasCredential && !AppAuth.isUnlocked
 
     private fun choose(type: LockType) {
         this.type = type
@@ -118,13 +134,25 @@ class SetupActivity : AppCompatActivity() {
                     input.showError()
                     return
                 }
+                if (needsUnlock()) return
                 input.setEnabled(false)
                 lifecycleScope.launch {
-                    withContext(Dispatchers.Default) { store.setCredential(type, secret) }
+                    val saved = withContext(Dispatchers.Default) {
+                        runCatching { store.setCredential(type, secret) }.isSuccess
+                    }
+                    // Whoever just chose the lock knows it, so SecQ counts as unlocked for them,
+                    // as long as they are still on this screen.
+                    if (saved && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) AppAuth.unlock()
                     first = null
                     input.setEnabled(true)
-                    if (BiometricHelper.isAvailable(this@SetupActivity)) show(Step.BIOMETRIC)
-                    else finishSetup(biometric = false)
+                    when {
+                        !saved -> {
+                            binding.error.setText(R.string.error_try_again)
+                            input.showError()
+                        }
+                        BiometricHelper.isAvailable(this@SetupActivity) -> show(Step.BIOMETRIC)
+                        else -> finishSetup(biometric = false)
+                    }
                 }
             }
             else -> Unit
@@ -142,7 +170,9 @@ class SetupActivity : AppCompatActivity() {
         )
     }
 
+
     private fun finishSetup(biometric: Boolean) {
+        if (isFinishing || !AppAuth.isUnlocked) return
         store.biometricEnabled = biometric
         setResult(RESULT_OK)
         finish()

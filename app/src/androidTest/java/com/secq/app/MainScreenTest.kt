@@ -10,6 +10,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.secq.app.data.LockType
 import com.secq.app.data.SecurePrefs
+import com.secq.app.security.AppAuth
 import com.secq.app.ui.MainActivity
 import org.junit.Before
 import org.junit.Test
@@ -19,7 +20,10 @@ import org.junit.runner.RunWith
 class MainScreenTest {
 
     @Before
-    fun setUp() = clearPrefs()
+    fun setUp() {
+        clearPrefs()
+        AppAuth.lock()
+    }
 
     @Test
     fun firstLaunchStartsSetupThenShowsAppList() {

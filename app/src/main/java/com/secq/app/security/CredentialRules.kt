@@ -37,6 +37,7 @@ object CredentialRules {
     fun lockoutSeconds(failedAttempts: Int): Int = when {
         failedAttempts < 5 -> 0
         failedAttempts < 10 -> 30
-        else -> 300
+        failedAttempts < 15 -> 5 * 60
+        else -> 60 * 60
     }
 }

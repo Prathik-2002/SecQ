@@ -8,11 +8,13 @@ import android.os.CountDownTimer
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.secq.app.R
 import com.secq.app.data.LockType
 import com.secq.app.data.SecurePrefs
 import com.secq.app.databinding.ActivityLockBinding
+import com.secq.app.security.AppAuth
 import com.secq.app.security.BiometricHelper
 import com.secq.app.service.LockSession
 import kotlinx.coroutines.Dispatchers
@@ -32,11 +34,12 @@ open class LockActivity : AppCompatActivity() {
     private var lockoutTimer: CountDownTimer? = null
     private var biometricShown = false
 
-    private val isSelfUnlock get() = targetPackage == null
+    private val isSelfUnlock get() = this is SelfLockActivity
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLockBinding.inflate(layoutInflater)
+        secureWindow()
         setContentView(binding.root)
         store = SecurePrefs(this)
         input = CredentialInput(binding.credential, ::check)
@@ -50,6 +53,9 @@ open class LockActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // The service asks again on every window change of the locked app. If this screen is
+        // already locking that app, keep what the user has typed and don't re-show the prompt.
+        if (intent.getStringExtra(EXTRA_PACKAGE) == targetPackage) return
         setIntent(intent)
         biometricShown = false
         bind(intent)
@@ -62,6 +68,12 @@ open class LockActivity : AppCompatActivity() {
             biometricShown = true
             binding.root.post { showBiometric() }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Coming back to this screen later should offer fingerprint / face again.
+        if (!isChangingConfigurations) biometricShown = false
     }
 
     override fun onDestroy() {
@@ -102,6 +114,7 @@ open class LockActivity : AppCompatActivity() {
     private fun biometricReady() = store.biometricEnabled && BiometricHelper.isAvailable(this)
 
     private fun showBiometric() {
+        if (isFinishing || isDestroyed || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
         if (store.lockoutRemainingMillis() > 0) return
         BiometricHelper.prompt(
             activity = this,
@@ -126,22 +139,33 @@ open class LockActivity : AppCompatActivity() {
         input.setEnabled(false)
         lifecycleScope.launch {
             // PBKDF2 is deliberately slow, so keep it off the main thread.
-            val ok = withContext(Dispatchers.Default) { store.verify(secret) }
+            val result = withContext(Dispatchers.Default) { store.verify(secret) }
             input.setEnabled(true)
-            if (ok) {
-                unlocked()
-            } else {
-                binding.error.setText(
-                    when (input.type) {
-                        LockType.PIN -> R.string.wrong_pin
-                        LockType.PASSWORD -> R.string.wrong_password
-                        LockType.PATTERN -> R.string.wrong_pattern
-                    }
-                )
-                input.showError()
-                updateLockout()
+            when (result) {
+                SecurePrefs.Result.OK -> unlocked()
+                SecurePrefs.Result.LOCKED_OUT -> {
+                    input.reset()
+                    updateLockout()
+                }
+                SecurePrefs.Result.ERROR -> {
+                    binding.error.setText(R.string.error_try_again)
+                    input.showError()
+                }
+                SecurePrefs.Result.WRONG -> wrong()
             }
         }
+    }
+
+    private fun wrong() {
+        binding.error.setText(
+            when (input.type) {
+                LockType.PIN -> R.string.wrong_pin
+                LockType.PASSWORD -> R.string.wrong_password
+                LockType.PATTERN -> R.string.wrong_pattern
+            }
+        )
+        input.showError()
+        updateLockout()
     }
 
     private fun updateLockout() {
@@ -154,7 +178,12 @@ open class LockActivity : AppCompatActivity() {
         input.setEnabled(false)
         lockoutTimer = object : CountDownTimer(remaining, 1000) {
             override fun onTick(ms: Long) {
-                binding.error.text = getString(R.string.try_again_in, (ms / 1000 + 1).toInt())
+                val seconds = (ms / 1000 + 1).toInt()
+                binding.error.text = if (seconds > 90) {
+                    getString(R.string.try_again_in_min, (seconds + 59) / 60)
+                } else {
+                    getString(R.string.try_again_in, seconds)
+                }
             }
 
             override fun onFinish() {
@@ -166,6 +195,7 @@ open class LockActivity : AppCompatActivity() {
 
     private fun unlocked() {
         if (isSelfUnlock) {
+            AppAuth.unlock()
             setResult(RESULT_OK)
         } else {
             LockSession.unlockedPackage = targetPackage
@@ -207,4 +237,4 @@ open class LockActivity : AppCompatActivity() {
 }
 
 /** Launched for a result from SecQ's own screens; runs in the caller's task. */
-class SelfLockActivity : LockActivity()
+class SelfLockActivity : LockActivity(), AppAuth.SecQScreen

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
-import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat
@@ -23,8 +22,6 @@ class AppLockAccessibilityService : AccessibilityService() {
     private lateinit var store: SecurePrefs
     private var locked: Set<String> = emptySet()
     private var ignored: Set<String> = emptySet()
-    private var lastPromptPackage: String? = null
-    private var lastPromptAt = 0L
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == SecurePrefs.KEY_LOCKED) locked = store.lockedPackages
@@ -51,7 +48,17 @@ class AppLockAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // If this service crashes, Android turns it off and every app is left open, so nothing
+        // that goes wrong in here may escape.
+        try {
+            handle(event)
+        } catch (_: RuntimeException) {
+        }
+    }
+
+    private fun handle(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (!::store.isInitialized) return
         val pkg = event.packageName?.toString() ?: return
         if (pkg in ignored) return
 
@@ -61,12 +68,9 @@ class AppLockAccessibilityService : AccessibilityService() {
         if (pkg !in locked || pkg == LockSession.unlockedPackage) return
         if (!store.hasCredential) return
 
-        // Several window events fire as an app opens; prompt only once.
-        val now = SystemClock.elapsedRealtime()
-        if (pkg == lastPromptPackage && now - lastPromptAt < PROMPT_DEBOUNCE_MS) return
-        lastPromptPackage = pkg
-        lastPromptAt = now
-
+        // Asked on every window change of a locked app, with no debounce: a quick switch back
+        // to the app (for example from recent apps) must never slip through. If the lock screen
+        // is already up for this app, it just keeps showing.
         startActivity(LockActivity.lockAppIntent(this, pkg))
     }
 
@@ -81,11 +85,7 @@ class AppLockAccessibilityService : AccessibilityService() {
     /** Windows that should never relock the current app: SecQ itself, the shade, keyboards. */
     private fun buildIgnoredPackages(): Set<String> {
         val imm = getSystemService(InputMethodManager::class.java)
-        val keyboards = imm?.enabledInputMethodList?.map { it.packageName }.orEmpty()
+        val keyboards = runCatching { imm?.enabledInputMethodList?.map { it.packageName } }.getOrNull().orEmpty()
         return setOf(packageName, "com.android.systemui") + keyboards
-    }
-
-    private companion object {
-        const val PROMPT_DEBOUNCE_MS = 800L
     }
 }

@@ -48,6 +48,9 @@ class CredentialRulesTest {
         assertEquals(30, CredentialRules.lockoutSeconds(5))
         assertEquals(30, CredentialRules.lockoutSeconds(9))
         assertEquals(300, CredentialRules.lockoutSeconds(10))
+        assertEquals(300, CredentialRules.lockoutSeconds(14))
+        assertEquals(3600, CredentialRules.lockoutSeconds(15))
+        assertEquals(3600, CredentialRules.lockoutSeconds(1_000))
     }
 
     @Test
