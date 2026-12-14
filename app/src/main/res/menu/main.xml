@@ -11,6 +11,11 @@
         android:title="@string/use_biometric"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_uninstall_protection"
+        android:checkable="true"
+        android:title="@string/uninstall_protection"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_appearance"
         android:title="@string/appearance"
         app:showAsAction="never" />
