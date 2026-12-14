@@ -29,11 +29,13 @@ class PinPadView @JvmOverloads constructor(
 
     private fun makeKey(key: String): MaterialButton {
         val button = MaterialButton(context, null, com.google.android.material.R.attr.materialIconButtonStyle)
-        val size = dp(76)
+        val size = resources.getDimensionPixelSize(R.dimen.pin_key_size)
+        val mh = resources.getDimensionPixelSize(R.dimen.pin_key_margin_h)
+        val mv = resources.getDimensionPixelSize(R.dimen.pin_key_margin_v)
         button.layoutParams = LayoutParams().apply {
             width = size
             height = size
-            setMargins(dp(10), dp(6), dp(10), dp(6))
+            setMargins(mh, mv, mh, mv)
             setGravity(Gravity.CENTER)
         }
         button.insetTop = 0
@@ -69,8 +71,6 @@ class PinPadView @JvmOverloads constructor(
     }
 
     private fun haptic(v: android.view.View) = v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
         const val KEY_BACK = "back"
