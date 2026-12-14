@@ -112,7 +112,7 @@ class AppearanceActivity : AppCompatActivity(), AppAuth.SecQScreen {
         group.isSaveEnabled = false
         val chips = options.map { (value, label) ->
             (layoutInflater.inflate(R.layout.item_choice_chip, group, false) as Chip).apply {
-                id = generateViewId()
+                id = android.view.View.generateViewId()
                 text = label
                 isCheckable = true
                 isSaveEnabled = false
