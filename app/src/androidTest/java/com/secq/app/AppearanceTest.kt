@@ -185,7 +185,8 @@ class AppearanceTest {
         onView(withId(R.id.pinDots)).check { view, _ -> assertEquals(0, (view as PinDotsView).count) }
         assertEquals(0, SecurePrefs(appContext).lockoutRemainingMillis())
         pressBack()
-        eventually { onView(withText(R.string.appearance_accent)).check(matches(isDisplayed())) }
+        // Back on Appearance, still scrolled down to the preview button.
+        eventually { onView(withId(R.id.previewButton)).check(matches(isDisplayed())) }
     }
 
     @Test
