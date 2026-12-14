@@ -23,6 +23,7 @@ import com.secq.app.admin.UninstallProtection
 import com.secq.app.data.LockType
 import com.secq.app.data.SecurePrefs
 import com.secq.app.security.AppAuth
+import com.secq.app.security.TamperGuard
 import com.secq.app.service.AppLockAccessibilityService
 import com.secq.app.service.LockSession
 import com.secq.app.ui.LockActivity
@@ -68,9 +69,11 @@ class UninstallProtectionTest {
     @After
     fun tearDown() {
         shell("input keyevent KEYCODE_HOME")
+        // Close whatever the test opened so nothing brings the lock screen back.
+        TamperGuard.KNOWN_PACKAGES.forEach { shell("am force-stop $it") }
         previousServices?.let { restoreServices(it) }
         if (UninstallProtection.isActive(appContext)) UninstallProtection.disable(appContext)
-        eventually { assertFalse(UninstallProtection.isActive(appContext)) }
+        eventually { assertFalse("Device admin still active after tearDown", UninstallProtection.isActive(appContext)) }
         finishLockScreens()
         LockSession.clear()
     }
@@ -152,7 +155,7 @@ class UninstallProtectionTest {
     private fun enableServiceAndProtection() {
         enableService()
         shell("dpm set-active-admin $admin")
-        eventually { assertTrue(store.uninstallProtection) }
+        eventually { assertTrue("Device admin didn't turn protection on", store.uninstallProtection) }
         // Give the service a moment to switch on content events.
         Thread.sleep(1_000)
     }
@@ -195,7 +198,7 @@ class UninstallProtectionTest {
 
     private fun finishLockScreens() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { lockScreensOnMain().forEach { it.finish() } }
-        eventually { assertTrue(lockScreens().isEmpty()) }
+        eventually { assertTrue("Lock screen didn't close: ${lockScreens()}", lockScreens().isEmpty()) }
     }
 
     private fun lockScreensOnMain(): List<Activity> {
